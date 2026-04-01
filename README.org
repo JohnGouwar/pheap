@@ -1,0 +1,47 @@
+#+TITLE: pheap: A dependency-free Rust implementation of pairing heaps with Python bindings
+#+AUTHOR: John Gouwar
+* Overview
+A dependency-free implementation of the pairing heap datastructure from:
+Fredman, Michael L., et al. "The pairing heap: A new form of self-adjusting
+heap." Algorithmica 1.1 (1986): 111-129.
+
+This implementation contains two crates: ~pheap-core~ and
+~pheap-python~. ~pheap-core~ implements the pairing heap data structure and
+~pheap-python~ provides a ~pyo3~ based wrapper over ~pheap-core~.
+* pheap-core
+** Example 
+An example of using ~PairingHeap~ in Rust:
+#+begin_src rust
+  use pheap::PairingHeap;
+
+  struct Obj(isize, usize);
+  let pq: PairingHeap<&str, Obj> = PairingHeap::new();
+  pq.insert("obj1", Obj(0, 0), 0);
+  pq.insert("obj2", Obj(1, 1), 2);
+  pq.insert("obj3", Obj(2, 2), 4);
+  pq.decrease_priority("obj3", 3);
+  println!("{:?}", pq.delete_min()); // Ok((("obj1", Obj(0, 0), 0))
+  println!("{:?}", pq.delete("obj2")); // Ok(("obj2", Obj(1, 1), 2))
+  println!("{:?}", pq.delete_min()); // Ok(("obj3", Obj(2, 2), 1))
+  println!("{:?}", pq.peek_min()); // None
+#+end_src
+* pheap-python
+The python wrapper is quite flexible, a ~PairingHeap~ can store arbitrary python
+objects, and keys can be any object that can be used as a key in a ~dict~
+(/i.e./, hash equality if and only if object equality).
+#+begin_src python
+  from pheap import PairingHeap
+  pq = PairingHeap()
+  pq.insert("obj1", {"field1": "a", "field2": {"nest": 0}}, 0)
+  pq.insert("obj2", {"field1": "c", "field2": [1, 2, 3]}, 2)
+  pq.insert("obj3", {"field1": "b", "field2": None}, 4)
+  pq.decrease_priority("obj3", 3)
+  print(pq.delete_min()) # ("obj1", {"field1": "a", "field2": {"nest": 0}}, 0)
+  print(pq.delete_min()) # ("obj1", {"field1": "a", "field2": None}, 1)
+  print(pq.delete_min()) # ("obj1", {"field1": "c", "field2": [1,2,3]}, 2)
+#+end_src
+* Building
+Running ~cargo build~ from this directory will build both ~pheap-core~ and
+~pheap-python~; however, to actually make use of ~pheap-python~, ~maturin build~
+will package the python code into something useable. See [[https://github.com/PyO3/maturin][the maturin github repo]]
+for more details.

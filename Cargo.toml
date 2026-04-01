@@ -1,0 +1,8 @@
+[workspace]
+
+members = [
+  "pheap-core",
+  "pheap-python"
+]
+
+resolver = "3"

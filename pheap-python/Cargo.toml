@@ -1,0 +1,12 @@
+[package]
+name = "pheap-python"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "pheap"
+crate-type = ["cdylib"]
+
+[dependencies]
+pheap-core = { path = "../pheap-core" }
+pyo3 = "0.28.2"
